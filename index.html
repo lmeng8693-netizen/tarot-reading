@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神秘塔罗 · 命运占卜</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0610;
+  --card-bg: #1a1025;
+  --gold: #c9a84c;
+  --gold-light: #e0c878;
+  --gold-dark: #8b6914;
+  --text: #d4c9b8;
+  --text-light: #e8dfc8;
+  --purple: #2d1b4e;
+  --red: #8b2040;
+  --border: #3a2a50;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cormorant Garamond', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(139,105,20,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse at 20% 80%, rgba(45,27,78,0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 60%, rgba(139,32,64,0.15) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.003) 2px, rgba(255,255,255,0.003) 4px);
+}
+body::before {
+  content: '';
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5a25 25 0 110 50 25 25 0 010-50zm0 2a23 23 0 100 46 23 23 0 000-46z' fill='none' stroke='%23c9a84c' stroke-width='0.3' opacity='0.08'/%3E%3C/svg%3E") repeat;
+  pointer-events: none; z-index: 0;
+}
+
+/* Stars */
+.stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.star { position: absolute; background: var(--gold-light); border-radius: 50%; animation: twinkle var(--dur) ease-in-out infinite; opacity: 0; }
+@keyframes twinkle { 0%,100% { opacity: 0.2; } 50% { opacity: 0.7; } }
+
+.container { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+/* Header */
+.header { text-align: center; padding: 40px 20px 30px; }
+.header-ornament { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 10px; }
+.ornament-line { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.ornament-diamond { width: 10px; height: 10px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 10px rgba(201,168,76,0.5); }
+.header h1 {
+  font-family: 'MedievalSharp', cursive;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(201,168,76,0.3), 0 2px 4px rgba(0,0,0,0.5);
+  letter-spacing: 6px;
+}
+.header .subtitle { color: var(--text); font-size: 1.1rem; font-style: italic; letter-spacing: 3px; opacity: 0.7; margin-top: 5px; }
+
+/* Moon ornament */
+.moon-ornament {
+  width: 60px; height: 60px; margin: 10px auto; position: relative;
+  border-radius: 50%;
+  box-shadow: 15px 5px 0 0 var(--gold);
+  transform: rotate(-20deg);
+  opacity: 0.6;
+}
+
+/* Main sections */
+.section {
+  background: rgba(26,16,37,0.7);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 25px;
+  position: relative;
+  backdrop-filter: blur(10px);
+}
+.section::before {
+  content: '';
+  position: absolute; top: -1px; left: 30px; right: 30px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+}
+.section h2 {
+  font-family: 'MedievalSharp', cursive;
+  color: var(--gold);
+  font-size: 1.5rem;
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* Question input */
+.question-input {
+  width: 100%;
+  padding: 16px 20px;
+  background: rgba(10,6,16,0.6);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  resize: vertical;
+  min-height: 60px;
+  transition: border-color 0.3s;
+}
+.question-input:focus { outline: none; border-color: var(--gold); }
+.question-input::placeholder { color: rgba(212,201,184,0.4); }
+
+/* Spread selection */
+.spread-options { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+.spread-option {
+  flex: 1; min-width: 150px; max-width: 220px;
+  padding: 20px 15px;
+  background: rgba(10,6,16,0.5);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.3s;
+  position: relative;
+}
+.spread-option:hover { border-color: var(--gold-dark); background: rgba(45,27,78,0.4); }
+.spread-option.selected { border-color: var(--gold); background: rgba(201,168,76,0.1); box-shadow: 0 0 20px rgba(201,168,76,0.1); }
+.spread-option .spread-icon { font-size: 2rem; margin-bottom: 8px; }
+.spread-option .spread-name { font-family: 'MedievalSharp', cursive; color: var(--gold-light); font-size: 1.1rem; letter-spacing: 2px; }
+.spread-option .spread-cards { color: var(--text); font-size: 0.85rem; opacity: 0.7; margin-top: 4px; }
+
+/* Shuffle button */
+.shuffle-btn {
+  display: block; margin: 30px auto 0;
+  padding: 16px 50px;
+  background: linear-gradient(135deg, #2d1b4e 0%, #4a2060 50%, #2d1b4e 100%);
+  border: 1px solid var(--gold);
+  border-radius: 50px;
+  color: var(--gold);
+  font-family: 'MedievalSharp', cursive;
+  font-size: 1.3rem;
+  letter-spacing: 5px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-shadow: 0 0 10px rgba(201,168,76,0.3);
+}
+.shuffle-btn:hover { background: linear-gradient(135deg, #3d2558 0%, #5a2870 50%, #3d2558 100%); box-shadow: 0 0 30px rgba(201,168,76,0.2); }
+.shuffle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Card display */
+.cards-area { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 30px; min-height: 200px; align-items: center; }
+.card-slot {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  animation: fadeInUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  width: 130px; height: 210px;
+  perspective: 800px;
+  cursor: pointer;
+}
+.card-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card-front, .card-back {
+  position: absolute; width: 100%; height: 100%;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--gold-dark);
+  overflow: hidden;
+}
+.card-back {
+  background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 30%, #3a2050 50%, #2d1b4e 70%, #1a0a2e 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.card-back-pattern {
+  width: 80%; height: 85%;
+  border: 2px solid var(--gold-dark);
+  border-radius: 6px;
+  background: repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(201,168,76,0.08) 3px, rgba(201,168,76,0.08) 6px),
+              repeating-linear-gradient(-45deg, transparent, transparent 3px, rgba(201,168,76,0.08) 3px, rgba(201,168,76,0.08) 6px);
+  display: flex; align-items: center; justify-content: center;
+}
+.card-back-symbol { font-size: 2.5rem; color: var(--gold); opacity: 0.6; }
+.card-front {
+  background: linear-gradient(135deg, #0d0a15 0%, #1a1025 50%, #0d0a15 100%);
+  transform: rotateY(180deg);
+  padding: 15px;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center;
+  box-shadow: 0 4px 20px rgba(201,168,76,0.15);
+}
+.card-name { font-family: 'MedievalSharp', cursive; color: var(--gold); font-size: 0.9rem; letter-spacing: 2px; margin-bottom: 6px; }
+.card-suit { color: var(--text); font-size: 0.7rem; opacity: 0.7; margin-bottom: 4px; }
+.card-meaning { color: var(--gold-light); font-size: 0.75rem; font-style: italic; line-height: 1.4; }
+.card-reversed-badge {
+  font-size: 0.7rem; padding: 2px 8px; border-radius: 12px;
+  background: rgba(139,32,64,0.3); color: #d48080; margin-top: 6px;
+}
+.card-position {
+  color: var(--gold);
+  font-family: 'MedievalSharp', cursive;
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+/* Interpretation */
+.interpretation { display: none; }
+.interpretation.show { display: block; animation: fadeIn 1s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.interpretation-card {
+  background: rgba(10,6,16,0.5);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+.interpretation-card h3 { color: var(--gold); font-family: 'MedievalSharp', cursive; letter-spacing: 2px; margin-bottom: 8px; }
+.interpretation-card p { line-height: 1.8; color: var(--text); }
+.summary { margin-top: 25px; padding: 25px; background: rgba(45,27,78,0.3); border: 1px solid var(--gold-dark); border-radius: 10px; }
+.summary h3 { color: var(--gold-light); font-family: 'MedievalSharp', cursive; letter-spacing: 3px; text-align: center; margin-bottom: 15px; font-size: 1.3rem; }
+.summary p { line-height: 2; color: var(--text-light); text-align: center; }
+
+/* Shuffle animation overlay */
+.shuffle-overlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10,6,16,0.9); z-index: 100;
+  align-items: center; justify-content: center; flex-direction: column;
+}
+.shuffle-overlay.active { display: flex; }
+.shuffle-deck { position: relative; width: 130px; height: 210px; }
+.shuffle-card {
+  position: absolute; width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1a0a2e, #2d1b4e, #1a0a2e);
+  border: 1px solid var(--gold-dark);
+  border-radius: 10px;
+  animation: shuffleMove 1.5s ease-in-out infinite;
+}
+.shuffle-card:nth-child(1) { animation-delay: 0s; }
+.shuffle-card:nth-child(2) { animation-delay: 0.3s; }
+.shuffle-card:nth-child(3) { animation-delay: 0.6s; }
+.shuffle-card:nth-child(4) { animation-delay: 0.9s; }
+.shuffle-card:nth-child(5) { animation-delay: 1.2s; }
+@keyframes shuffleMove {
+  0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+  25% { transform: translate(3px,-10px) rotate(5deg); opacity: 0.8; }
+  50% { transform: translate(-3px,0) rotate(-3deg); opacity: 1; }
+  75% { transform: translate(2px,10px) rotate(2deg); opacity: 0.8; }
+  100% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+}
+.shuffle-text {
+  color: var(--gold); font-family: 'MedievalSharp', cursive;
+  font-size: 1.5rem; letter-spacing: 5px; margin-top: 40px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+/* Footer */
+.footer { text-align: center; padding: 30px; color: var(--text); opacity: 0.4; font-size: 0.85rem; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container { padding: 10px; }
+  .section { padding: 20px 15px; }
+  .spread-options { flex-direction: column; align-items: center; }
+  .spread-option { max-width: 100%; width: 100%; }
+  .card { width: 110px; height: 178px; }
+  .card-name { font-size: 0.8rem; }
+  .header h1 { letter-spacing: 3px; }
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <header class="header">
+    <div class="header-ornament">
+      <span class="ornament-line"></span>
+      <span class="ornament-diamond"></span>
+      <span class="ornament-line"></span>
+    </div>
+    <h1>神 秘 塔 罗</h1>
+    <div class="moon-ornament"></div>
+    <p class="subtitle">✦ 命运之轮 为您转动 ✦</p>
+  </header>
+
+  <!-- Question Section -->
+  <section class="section">
+    <h2>诉说你的疑惑</h2>
+    <textarea class="question-input" id="questionInput" placeholder="在心中默念你的问题，然后写在这里…例如：我接下来三个月的事业运势如何？" rows="2"></textarea>
+  </section>
+
+  <!-- Spread Selection -->
+  <section class="section">
+    <h2>选择牌阵</h2>
+    <div class="spread-options" id="spreadOptions">
+      <div class="spread-option selected" data-spread="single">
+        <div class="spread-icon">🜁</div>
+        <div class="spread-name">单张指引</div>
+        <div class="spread-cards">1 张牌</div>
+      </div>
+      <div class="spread-option" data-spread="three">
+        <div class="spread-icon">☽</div>
+        <div class="spread-name">时光三张</div>
+        <div class="spread-cards">3 张牌 · 过去/现在/未来</div>
+      </div>
+      <div class="spread-option" data-spread="celtic">
+        <div class="spread-icon">✧</div>
+        <div class="spread-name">凯尔特十字</div>
+        <div class="spread-cards">10 张牌 · 深度占卜</div>
+      </div>
+    </div>
+    <button class="shuffle-btn" id="shuffleBtn">洗 牌 占 卜</button>
+  </section>
+
+  <!-- Cards Display -->
+  <section class="section" id="cardsSection" style="display:none;">
+    <h2>你的命运之牌</h2>
+    <div class="cards-area" id="cardsArea"></div>
+  </section>
+
+  <!-- Interpretation -->
+  <section class="section interpretation" id="interpretationSection">
+    <h2>解读</h2>
+    <div id="interpretationContent"></div>
+  </section>
+
+  <footer class="footer">
+    <p>✦ 星辰为引 · 心诚则灵 ✦</p>
+  </footer>
+</div>
+
+<!-- Shuffle Overlay -->
+<div class="shuffle-overlay" id="shuffleOverlay">
+  <div class="shuffle-deck">
+    <div class="shuffle-card"></div>
+    <div class="shuffle-card"></div>
+    <div class="shuffle-card"></div>
+    <div class="shuffle-card"></div>
+    <div class="shuffle-card"></div>
+  </div>
+  <div class="shuffle-text">命 运 流 转 中 …</div>
+</div>
+
+<script>
+// ============================================
+// 星尘背景
+// ============================================
+(function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.width = star.style.height = (Math.random() * 2.5 + 0.5) + 'px';
+    star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+    star.style.animationDelay = Math.random() * 5 + 's';
+    container.appendChild(star);
+  }
+})();
+
+// ============================================
+// 全套78张塔罗牌数据
+// ============================================
+const tarotDeck = [
+  // === 大阿尔卡纳 Major Arcana (22张) ===
+  { id:'major-0',  suit:'major', name:'愚者', en:'The Fool', number:0,
+    upright:'新的开始 · 冒险 · 天真 · 无限可能', reversed:'鲁莽 · 犹豫不决 · 风险 · 缺乏方向',
+    desc:'愚者站在悬崖边，怀揣着无畏的心迈向未知。这张牌预示着一个全新的开始，邀请你放下顾虑，相信宇宙的安排。前方的路途或许不明朗，但每一步都充满生机与自由。' },
+  { id:'major-1',  suit:'major', name:'魔术师', en:'The Magician', number:1,
+    upright:'创造力 · 技能 · 意志力 · 掌控', reversed:'操纵 · 能力未发 · 计划受阻 · 欺骗',
+    desc:'魔术师高举权杖，将天界的能量引导至人间。你拥有实现愿望所需的一切资源与能力，此刻正是行动的时刻。汇聚你的意志、技巧与智慧，奇迹将在你手中诞生。' },
+  { id:'major-2',  suit:'major', name:'女祭司', en:'The High Priestess', number:2,
+    upright:'直觉 · 潜意识 · 神秘 · 内在智慧', reversed:'忽视直觉 · 秘密 · 表面化 · 情感封闭',
+    desc:'女祭司端坐于帷幕之前，守护着深不可测的智慧。她提醒你静心聆听内在的声音，答案并不在外面，而深藏于你的潜意识之中。相信你的直觉，它会引领你穿越迷雾。' },
+  { id:'major-3',  suit:'major', name:'皇后', en:'The Empress', number:3,
+    upright:'丰饶 · 母性 · 自然 · 感官享受', reversed:'依赖 · 创造力枯竭 · 疏忽 · 贫瘠',
+    desc:'皇后是大地之母，洋溢着滋养与丰盛的能量。她预示着一段繁荣的时期，无论是感情、创作还是物质生活都将开花结果。拥抱生活中的美与温暖，允许自己接受滋养。' },
+  { id:'major-4',  suit:'major', name:'皇帝', en:'The Emperor', number:4,
+    upright:'权威 · 稳定 · 结构 · 领导力', reversed:'专制 · 失控 · 僵化 · 滥用权力',
+    desc:'皇帝稳坐王座，象征着秩序与规则的建立。他提醒你以理性与纪律去构筑自己的人生版图。在面对混沌时，坚定立场、承担责任，你将赢得尊重与成就。' },
+  { id:'major-5',  suit:'major', name:'教皇', en:'The Hierophant', number:5,
+    upright:'传统 · 信仰 · 指导 · 精神成长', reversed:'挑战传统 · 盲目追随 · 教条 · 虚伪',
+    desc:'教皇代表着精神导师与古老智慧的传承。他建议你寻求有经验者的指引，或是在传统与仪式中找到心灵的归属。有时也意味着你需要遵循既有框架来实现成长。' },
+  { id:'major-6',  suit:'major', name:'恋人', en:'The Lovers', number:6,
+    upright:'爱 · 和谐 · 选择 · 价值观一致', reversed:'分离 · 诱惑 · 价值观冲突 · 不忠',
+    desc:'恋人之牌不仅仅是关于浪漫爱情，更象征着人生中的关键选择。天使在上方守护，提醒你倾听内心最真实的声音。选择与你灵魂共鸣的道路，而非被外界期待所左右。' },
+  { id:'major-7',  suit:'major', name:'战车', en:'The Chariot', number:7,
+    upright:'胜利 · 决心 · 克服障碍 · 行动力', reversed:'失控 · 挫败 · 方向混乱 · 鲁莽',
+    desc:'战车勇士驾驭着黑白双马，代表着意志力对对立力量的掌控。克服一切困难走向胜利，但需要你保持专注与自律。不要被情绪左右，坚定地驱动人生前进。' },
+  { id:'major-8',  suit:'major', name:'力量', en:'Strength', number:8,
+    upright:'勇气 · 内在力量 · 耐心 · 以柔克刚', reversed:'软弱 · 自我怀疑 · 暴力 · 失控',
+    desc:'一位温柔的女性轻抚雄狮，展现了真正的力量并非蛮力，而是耐心、慈悲与内在的坚毅。面对困境时，用温柔与智慧而非蛮横去化解，你将赢得最持久的胜利。' },
+  { id:'major-9',  suit:'major', name:'隐士', en:'The Hermit', number:9,
+    upright:'内省 · 独处 · 智慧 · 寻求真理', reversed:'孤独 · 逃避 · 固步自封 · 拒绝帮助',
+    desc:'隐士手提明灯，于黑暗中独自前行。此刻你需要暂时离开喧嚣，在独处中寻找内在的答案。这不是逃避，而是一段心灵的朝圣之旅——答案就在你内心深处。' },
+  { id:'major-10', suit:'major', name:'命运之轮', en:'Wheel of Fortune', number:10,
+    upright:'转折 · 命运 · 契机 · 循环', reversed:'厄运 · 停滞 · 失控 · 逆流',
+    desc:'命运之轮永不停歇地转动，提醒我们一切都在变化之中。好运转瞬即逝，困境也终将过去。拥抱生命的起伏，当时机来临时果断抓住，因为命运眷顾有准备的人。' },
+  { id:'major-11', suit:'major', name:'正义', en:'Justice', number:11,
+    upright:'公正 · 真相 · 责任 · 因果', reversed:'不公 · 逃避责任 · 偏见 · 失衡',
+    desc:'正义女神手持天秤与宝剑，代表着因果法则与客观判断。你种下的每一个因都会结出相应的果。此刻需要你做出公正的决定，诚实面对自己与他人，真相将带来真正的自由。' },
+  { id:'major-12', suit:'major', name:'倒吊人', en:'The Hanged Man', number:12,
+    upright:'牺牲 · 换个视角 · 等待 · 放下', reversed:'无谓牺牲 · 固执 · 拖延 · 停滞',
+    desc:'倒吊人倒挂在树上，却面露宁静。他以完全颠倒的角度重新审视世界，获得全新的领悟。有时你需要停下来、放慢节奏，甚至做出短暂的牺牲，才能迎来更深刻的觉醒。' },
+  { id:'major-13', suit:'major', name:'死神', en:'Death', number:13,
+    upright:'结束 · 转变 · 重生 · 放下过去', reversed:'抗拒改变 · 僵化 · 恐惧放手 · 过渡期延长',
+    desc:'死神骑着白马而来，但不要害怕——这并非肉体的死亡，而是一个阶段的彻底终结与新生。旧的事物必须消逝，新的生命才能破土而出。拥抱这场蜕变，它带来的是解放。' },
+  { id:'major-14', suit:'major', name:'节制', en:'Temperance', number:14,
+    upright:'平衡 · 调和 · 适度 · 耐心', reversed:'失衡 · 过度 · 缺乏节制 · 冲突',
+    desc:'天使将水在两个杯子之间调和，不溅出一滴。节制代表着中庸之道与内在的和谐。你需要找到生活中的平衡点，避免极端。慢慢地调和矛盾，一切终将归于平静与完整。' },
+  { id:'major-15', suit:'major', name:'恶魔', en:'The Devil', number:15,
+    upright:'束缚 · 欲望 · 物质主义 · 阴影自我', reversed:'挣脱 · 觉醒 · 克服心魔 · 重获自由',
+    desc:'恶魔牌揭示了我们对物质、欲望或关系的执念，但请注意——枷锁其实是松的，你随时可以离开。这张牌照亮了你内心深处的阴影，只有直面它，你才能打破束缚、重获自由。' },
+  { id:'major-16', suit:'major', name:'高塔', en:'The Tower', number:16,
+    upright:'突变 · 颠覆 · 崩塌 · 真相揭露', reversed:'避免灾难 · 恐惧改变 · 缓慢崩塌 · 逃避现实',
+    desc:'高塔被闪电击中，王冠坠落、高墙崩塌。这是最剧烈的变革之牌，代表所有虚假的结构都将被摧毁。虽然过程令人惊惧，但崩塌之后，你终于可以在一片废墟之上建立真实的人生。' },
+  { id:'major-17', suit:'major', name:'星星', en:'The Star', number:17,
+    upright:'希望 · 疗愈 · 灵感 · 信念', reversed:'绝望 · 失去信心 · 枯竭 · 缺乏灵感',
+    desc:'历经高塔的崩塌后，星星带来了宁静与希望。她在星空下将水注入大地与河流，象征着疗愈与更新。保持信念，宇宙正在为你铺设新的道路，光明就在不远处。' },
+  { id:'major-18', suit:'major', name:'月亮', en:'The Moon', number:18,
+    upright:'幻觉 · 恐惧 · 潜意识 · 不确定性', reversed:'释然 · 恐惧消散 · 真相浮现 · 驱散迷雾',
+    desc:'月光下的一切都变得朦胧而不可捉摸。你正穿越一段不确定的迷雾地带，恐惧与幻觉可能被放大。不要被表象所迷惑，相信你的直觉，一步一步地走过去，黎明自会到来。' },
+  { id:'major-19', suit:'major', name:'太阳', en:'The Sun', number:19,
+    upright:'快乐 · 成功 · 活力 · 真相大白', reversed:'暂时的阴霾 · 缺乏动力 · 延迟的快乐 · 悲观',
+    desc:'太阳照耀着纯真的孩子，这是塔罗牌中最积极明亮的牌之一。温暖、成功与欢乐充盈着你的生活，一切变得清晰明朗。享受这段美好的时光，你值得拥有这份灿烂。' },
+  { id:'major-20', suit:'major', name:'审判', en:'Judgement', number:20,
+    upright:'觉醒 · 召唤 · 清算 · 新的使命', reversed:'逃避召唤 · 自我怀疑 · 无法释怀 · 拒绝反思',
+    desc:'天使吹响号角，灵魂从沉睡中苏醒。这是一个更高层次的召唤——你被邀请回顾过往、释怀旧事，然后以全新的姿态回应命运的呼唤。是时候觉醒，迈向人生的新阶段。' },
+  { id:'major-21', suit:'major', name:'世界', en:'The World', number:21,
+    upright:'完成 · 圆满 · 成就 · 旅程的终点', reversed:'未完成 · 延迟 · 缺失 · 难以收尾',
+    desc:'女神在桂冠中翩翩起舞，四角守护着宇宙的平衡。世界牌标志着一段漫长旅程的圆满终结，你已完成了重要的生命课题。庆祝你的成就吧，同时也准备好迎接下一段旅程的开始。' },
+
+  // === 小阿尔卡纳 Minor Arcana — 权杖 Wands ===
+  { id:'wands-ace', suit:'wands', name:'权杖王牌', en:'Ace of Wands', number:1,
+    upright:'灵感 · 新创举 · 热情 · 行动', reversed:'延迟 · 缺乏动力 · 错失机会 · 创意受阻',
+    desc:'一手从云端伸出，握住一根萌芽的权杖——这是一个全新创意或激情的开端。宇宙给了你灵感的火花，现在就采取行动，将愿景化为现实。' },
+  { id:'wands-2', suit:'wands', name:'权杖二', en:'Two of Wands', number:2,
+    upright:'规划 · 未来展望 · 决定 · 探索', reversed:'优柔寡断 · 恐惧未知 · 计划错误 · 局限',
+    desc:'手握权杖眺望远方，你正处于决策的十字路口。是时候走出舒适区，去探索更广阔的世界。大胆规划你的未来蓝图，然后迈出那一步。' },
+  { id:'wands-3', suit:'wands', name:'权杖三', en:'Three of Wands', number:3,
+    upright:'扩张 · 远见 · 进展 · 贸易', reversed:'障碍 · 延误 · 失望 · 计划受阻',
+    desc:'三根权杖稳固地立在岸边，船只正从远方归来。你的计划已经起航，耐心等待收获。眼光放得更远一些，前方有广阔的天地等待你的探索。' },
+  { id:'wands-4', suit:'wands', name:'权杖四', en:'Four of Wands', number:4,
+    upright:'庆祝 · 和谐 · 归家 · 稳定', reversed:'不稳定 · 家庭矛盾 · 庆祝中断 · 暂时安宁',
+    desc:'四根权杖撑起花环，人们欢快地庆祝——这预示着一段安稳快乐的时光。可能是婚礼、乔迁或任何值得庆贺的里程碑。放松下来，享受这份宁静与喜悦。' },
+  { id:'wands-5', suit:'wands', name:'权杖五', en:'Five of Wands', number:5,
+    upright:'竞争 · 冲突 · 分歧 · 挑战', reversed:'妥协 · 避免冲突 · 合作 · 内部调和',
+    desc:'五个人各持权杖彼此交错，看似争斗但更像一场良性竞争。你即将面临一些挑战或意见分歧，但请将其视为成长的催化剂，而非纯粹的对立。' },
+  { id:'wands-6', suit:'wands', name:'权杖六', en:'Six of Wands', number:6,
+    upright:'胜利 · 认可 · 自信 · 凯旋', reversed:'失败 · 自负 · 嫉妒 · 得不到认可',
+    desc:'骑白马者头戴桂冠凯旋归来，群众为他欢呼。这预示着你的努力将获得认可与赞赏。享受这份荣耀吧，你确实值得。同时也保持谦逊，胜利只是新的起点。' },
+  { id:'wands-7', suit:'wands', name:'权杖七', en:'Seven of Wands', number:7,
+    upright:'坚持 · 防御 · 坚守立场 · 勇气', reversed:'屈服 · 优柔寡断 · 被击溃 · 丧失斗志',
+    desc:'你站在高处，以一根权杖抵挡下方的六根攻击。虽然以一敌多，但你占据了优势位置。坚持你的立场、捍卫你所相信的事物，勇气会带给你力量。' },
+  { id:'wands-8', suit:'wands', name:'权杖八', en:'Eight of Wands', number:8,
+    upright:'快速行动 · 进展 · 旅行 · 信息', reversed:'延误 · 混乱 · 停滞 · 仓促失策',
+    desc:'八根权杖划破天空飞速前进——事情将以极快的速度发展。停滞已久的局面突然松动，消息、旅行或机会接踵而至。抓紧，动能正酣。' },
+  { id:'wands-9', suit:'wands', name:'权杖九', en:'Nine of Wands', number:9,
+    upright:'韧性 · 坚持到底 · 伤痕 · 最后考验', reversed:'放弃 · 体力不支 · 过度防御 · 偏执',
+    desc:'你早已遍布伤痕，但依然紧握权杖站得笔直。这是马拉松的最后一公里，你的韧性令自己都惊讶。再撑一下，最后的考验过后就是胜利。' },
+  { id:'wands-10', suit:'wands', name:'权杖十', en:'Ten of Wands', number:10,
+    upright:'负担 · 责任 · 压力 · 超负荷', reversed:'卸下 · 委派 · 逃避 · 崩溃',
+    desc:'你弯腰背着十根沉重的权杖，几乎看不清前方的路。你已背负太多责任与压力。是时候学会放手、委托他人、或重新审视什么是真正值得你承担的。' },
+  { id:'wands-page', suit:'wands', name:'权杖侍卫', en:'Page of Wands', number:'page',
+    upright:'探索 · 新消息 · 热情 · 潜能', reversed:'方向不明 · 坏消息 · 半途而废 · 缺乏计划',
+    desc:'年轻侍卫手持权杖，眼中闪烁着兴奋与好奇。他代表着一段新冒险的萌芽阶段，或是一个好消息的来临。保持开放的心态，勇敢去探索未知吧。' },
+  { id:'wands-knight', suit:'wands', name:'权杖骑士', en:'Knight of Wands', number:'knight',
+    upright:'行动 · 冒险 · 冲动 · 激情', reversed:'鲁莽 · 急躁 · 半途而废 · 散漫',
+    desc:'骑士骑乘骏马全速冲刺，浑身散发着热情与勇气。他代表着果断的行动力，但也要提醒你不要过于冲动。确定目标再出发，否则容易跑错方向。' },
+  { id:'wands-queen', suit:'wands', name:'权杖王后', en:'Queen of Wands', number:'queen',
+    upright:'自信 · 温暖 · 魅力 · 独立', reversed:'嫉妒 · 控制欲 · 缺乏信心 · 喜怒无常',
+    desc:'王后端坐王座，手握权杖与向日葵，散发着阳光般的自信与魅力。她代表成熟而独立的女性力量，能从容地平衡事业与生活。相信自己，你比她想象的更有能力。' },
+  { id:'wands-king', suit:'wands', name:'权杖国王', en:'King of Wands', number:'king',
+    upright:'领导 · 远见 · 企业家精神 · 荣誉', reversed:'独裁 · 不切实际 · 傲慢 · 暴力',
+    desc:'国王威严而坐，目光坚定而充满远见。他代表着成熟的领导者品质：果敢、热情且充满魄力。在事业或项目上大胆前进，你有能力引领他人走向辉煌。' },
+
+  // === 圣杯 Cups ===
+  { id:'cups-ace', suit:'cups', name:'圣杯王牌', en:'Ace of Cups', number:1,
+    upright:'新感情 · 爱之始 · 直觉 · 喜悦', reversed:'情感空虚 · 失恋 · 压抑 · 错失机会',
+    desc:'圣杯从云端渗出，白鸽衔着圣饼降临。一颗心即将被爱与丰沛的情感充满。这是新感情、新友谊或灵性觉醒的开始。打开心扉，允许爱流入你的生命。' },
+  { id:'cups-2', suit:'cups', name:'圣杯二', en:'Two of Cups', number:2,
+    upright:'两情相悦 · 伴侣 · 连接 · 和谐', reversed:'分手 · 误解 · 关系失衡 · 信任破裂',
+    desc:'两人手持圣杯彼此对视，上方是赫密斯的权杖。这代表着灵魂伴侣般的深刻连接——不限于爱情，也可能是深度的合作伙伴。真挚的联结正在发生。' },
+  { id:'cups-3', suit:'cups', name:'圣杯三', en:'Three of Cups', number:3,
+    upright:'友谊 · 庆祝 · 团聚 · 欢愉', reversed:'孤立 · 过度放纵 · 八卦 · 社交疲惫',
+    desc:'三位女子高举圣杯翩翩起舞，庆祝丰收与友谊。这张牌预示着欢乐的聚会与真诚的分享。与你的朋友们在一起，享受生命中的美好时光。' },
+  { id:'cups-4', suit:'cups', name:'圣杯四', en:'Four of Cups', number:4,
+    upright:'沉思 · 冷漠 · 不满 · 错失', reversed:'觉醒 · 接受 · 新动力 · 走出倦怠',
+    desc:'你坐在树下凝视着面前的三只圣杯，对伸来的第四只视而不见。你陷入了一种倦怠与不满的情绪中，新的机会明明已送到眼前却无心接取。试着换个视角，也许答案就在手边。' },
+  { id:'cups-5', suit:'cups', name:'圣杯五', en:'Five of Cups', number:5,
+    upright:'悲伤 · 失去 · 遗憾 · 聚焦于失', reversed:'接受 · 走出悲伤 · 希望 · 看到剩余',
+    desc:'黑袍人低头凝视倒掉的三只圣杯，背对着身后依然立着的两只。是的，你失去了某些东西，为此悲伤是自然的。但别忘了那些依然留存的美好——转过身去，希望还在。' },
+  { id:'cups-6', suit:'cups', name:'圣杯六', en:'Six of Cups', number:6,
+    upright:'回忆 · 怀旧 · 童真 · 给予', reversed:'沉溺过去 · 拒绝成长 · 创伤 · 停滞',
+    desc:'孩子递给另一个孩子装满鲜花的圣杯，画面充满纯真与怀旧。你可能在追忆过去的美好时光，或是与旧识重逢。珍惜那些纯真的连接，但不要因此而拒绝前行。' },
+  { id:'cups-7', suit:'cups', name:'圣杯七', en:'Seven of Cups', number:7,
+    upright:'幻想 · 选择 · 迷幻 · 多重可能', reversed:'清醒 · 做出选择 · 现实 · 专注',
+    desc:'七只圣杯悬浮在空中，分别盛放着不同的幻象——财富、荣誉、爱情、冒险……你面对太多诱人的选择，但并非每个都如表面般璀璨。你需要冷静辨别，什么才是你真正想要的。' },
+  { id:'cups-8', suit:'cups', name:'圣杯八', en:'Eight of Cups', number:8,
+    upright:'离开 · 抛弃 · 寻找更高意义 · 前行', reversed:'逃避 · 害怕改变 · 无法放手 · 回流',
+    desc:'你丢下精心排列的八只圣杯，转身走向未知的远方。即便外在一应俱全，内心的空缺仍驱使你离开舒适区，去寻找更高层次的满足。这段旅程虽孤独但必要。' },
+  { id:'cups-9', suit:'cups', name:'圣杯九', en:'Nine of Cups', number:9,
+    upright:'愿望成真 · 满足 · 舒适 · 享乐', reversed:'贪婪 · 不满 · 物质主义 · 空虚',
+    desc:'你双手交叉坐于九只排列整齐的圣杯前，脸上挂着满意的微笑。这是"愿望之牌"——你的心愿即将或已经实现。享受这一刻的满足吧，宇宙在对你微笑。' },
+  { id:'cups-10', suit:'cups', name:'圣杯十', en:'Ten of Cups', number:10,
+    upright:'至福 · 家庭和谐 · 情感圆满 · 归属', reversed:'家庭不和 · 破碎的梦 · 隔阂 · 失去',
+    desc:'彩虹横跨天际，一家人在阳光下手牵手。这是情感世界的终极圆满——幸福的家庭、深厚的爱、归属感。你所渴望的平和与爱，正在向你靠近。' },
+  { id:'cups-page', suit:'cups', name:'圣杯侍卫', en:'Page of Cups', number:'page',
+    upright:'浪漫 · 创意灵感 · 直觉消息 · 敏感', reversed:'情感不成熟 · 创意阻塞 · 伤心事 · 过度敏感',
+    desc:'年轻侍卫手持圣杯，一条小鱼从杯中探出头来——象征着意外的新灵感或浪漫萌芽。保持一颗柔软敏感的心，去捕捉那些微妙的情感与创意。' },
+  { id:'cups-knight', suit:'cups', name:'圣杯骑士', en:'Knight of Cups', number:'knight',
+    upright:'浪漫追求 · 求婚 · 艺术 · 魅力', reversed:'不切实际的浪漫 · 嫉妒 · 情感操纵 · 虚幻',
+    desc:'骑士优雅地骑马前行，高举圣杯犹如圣杯骑士传说中的加拉哈德。他代表浪漫的追求与艺术的灵感。追随内心的激情，但别沉迷于幻想而忽略了现实。' },
+  { id:'cups-queen', suit:'cups', name:'圣杯王后', en:'Queen of Cups', number:'queen',
+    upright:'同理心 · 直觉 · 滋养 · 情感深度', reversed:'情感依赖 · 过度敏感 · 被情绪淹没 · 忽视自我',
+    desc:'王后端坐海滨，凝视着精雕细琢的圣杯。她是情感世界的主宰，拥有深邃的同理心与直觉力。信任你的感受，用温暖与慈悲去疗愈自己和他人。' },
+  { id:'cups-king', suit:'cups', name:'圣杯国王', en:'King of Cups', number:'king',
+    upright:'情感成熟 · 包容 · 艺术 · 情绪稳定', reversed:'情感操控 · 冷漠 · 压抑情绪 · 滥情',
+    desc:'国王坐在海中的宝座上，尽管波涛汹涌，他依然神情从容。这代表着高度的情绪智力和对情感的驾驭能力。在情感风暴中保持内心的宁静，你便是定海神针。' },
+
+  // === 宝剑 Swords ===
+  { id:'swords-ace', suit:'swords', name:'宝剑王牌', en:'Ace of Swords', number:1,
+    upright:'真理 · 清晰 · 突破 · 新思维', reversed:'困惑 · 误判 · 滥用言语 · 模糊',
+    desc:'云端之手高擎利剑，剑尖戴着皇冠与橄榄枝。这是思想的胜利——一个清晰的洞见或决定性的突破正在降临。真理之剑斩断所有迷雾，带来无可辩驳的清明。' },
+  { id:'swords-2', suit:'swords', name:'宝剑二', en:'Two of Swords', number:2,
+    upright:'两难 · 僵局 · 逃避选择 · 蒙蔽', reversed:'做决定 · 释放 · 看清真相 · 打破僵局',
+    desc:'蒙眼的女子双手各持一剑交叉于胸前，坐在海边。你面前有一个艰难的选择，但你拒绝面对。摘下遮眼布，用心去感受哪个方向才是对的——僵局是自我保护，但停滞太久只会伤害自己。' },
+  { id:'swords-3', suit:'swords', name:'宝剑三', en:'Three of Swords', number:3,
+    upright:'心碎 · 背叛 · 悲伤 · 言语伤害', reversed:'愈合 · 释怀 · 重建 · 原谅',
+    desc:'三把利剑穿透心脏，这是塔罗中最直接表达痛苦的一牌。心痛、背叛或言语伤害正在发生。允许自己哀伤，但请相信——每一道伤痕都是智慧进入你生命的入口。' },
+  { id:'swords-4', suit:'swords', name:'宝剑四', en:'Four of Swords', number:4,
+    upright:'休息 · 恢复 · 沉思 · 暂时隐居', reversed:'焦虑 · 失眠 · 不安分 · 重返',
+    desc:'你安躺在教堂中，头顶挂有三把剑，一把剑横于身旁。你刚刚经历了一场精神激战，现在急需静养与反思。好好的休息不是软弱，而是为了下一次更清醒地出发。' },
+  { id:'swords-5', suit:'swords', name:'宝剑五', en:'Five of Swords', number:5,
+    upright:'冲突 · 胜之不武 · 羞辱 · 背叛', reversed:'和解 · 放下争端 · 让步 · 吸取教训',
+    desc:'胜利者手持三把剑轻蔑地回望，失败者黯然离去。你可能赢得了一场争吵，但代价是什么？有时候，赢了辩论并不会赢得关系。权衡一下，这场"胜利"是否真的值得。' },
+  { id:'swords-6', suit:'swords', name:'宝剑六', en:'Six of Swords', number:6,
+    upright:'过渡 · 走出困境 · 旅行 · 携伤前行', reversed:'停滞 · 无法脱身 · 回归 · 未解决的问题',
+    desc:'船夫撑舟将你和六把剑带往对岸——这是一段从困境到平静水域的过渡历程。虽然伤口尚未痊愈，但你已经踏上疗愈之途。允许自己慢慢靠近美好的彼岸。' },
+  { id:'swords-7', suit:'swords', name:'宝剑七', en:'Seven of Swords', number:7,
+    upright:'策略 · 欺骗 · 巧取 · 孤狼行动', reversed:'暴露 · 坦白 · 改过 · 归还',
+    desc:'一人踮脚带走五把剑，身后两把依然插在地上。这暗示你需要更灵活的策略，或者提醒你留意身边的欺骗。小心行事，也审视自己是否在"走捷径"。' },
+  { id:'swords-8', suit:'swords', name:'宝剑八', en:'Eight of Swords', number:8,
+    upright:'束缚 · 无助 · 限制性思维 · 被囚', reversed:'解脱 · 新视角 · 自由 · 赋能',
+    desc:'女子被绑缚在八把剑的包围中，蒙着双眼。但请注意——周围并没有墙，绳子也并不紧。你的束缚更多来自内心的恐惧与限制性信念。松开遮眼布，你会发现自由触手可及。' },
+  { id:'swords-9', suit:'swords', name:'宝剑九', en:'Nine of Swords', number:9,
+    upright:'焦虑 · 噩夢 · 恐惧 · 折磨', reversed:'释然 · 希望 · 放下恐惧 · 恢复',
+    desc:'深夜你从噩梦中惊醒，九把剑悬挂在墙上。你的焦虑与恐惧被无限放大，但大多数担忧其实只是幻想。白天到来时，阳光会驱散这些阴影。直面你最大的恐惧，它会开始缩小。' },
+  { id:'swords-10', suit:'swords', name:'宝剑十', en:'Ten of Swords', number:10,
+    upright:'终结 · 背叛 · 最低谷 · 无路可退', reversed:'复苏 · 重建 · 吸取教训 · 黎明将至',
+    desc:'十把剑刺穿了倒在地上的人物，但远方的天空已露出曙光——这是最糟糕的结局，但也是最彻底的解脱。你已经跌到谷底，不再有更多能失去的了。唯一的出路就是向上。黎明来了。' },
+  { id:'swords-page', suit:'swords', name:'宝剑侍卫', en:'Page of Swords', number:'page',
+    upright:'好奇 · 新想法 · 智力 · 警惕', reversed:'八卦 · 口无遮拦 · 散漫 · 空谈',
+    desc:'年轻侍卫高举宝剑，目光警觉而机敏。这代表一个新观念或消息的来临，也象征着敏锐的思维能力。保持好奇心与学习热情，但注意言语可能带来的伤害。' },
+  { id:'swords-knight', suit:'swords', name:'宝剑骑士', en:'Knight of Swords', number:'knight',
+    upright:'果断 · 直接 · 冲劲 · 智力追求', reversed:'莽撞 · 咄咄逼人 · 不计后果 · 混乱',
+    desc:'骑士纵马飞驰，手中宝剑直指前方。他代表闪电般的行动与果决的判断力。该出手时就出手，不要犹豫不决——但也要避免过于莽撞而伤人伤己。' },
+  { id:'swords-queen', suit:'swords', name:'宝剑王后', en:'Queen of Swords', number:'queen',
+    upright:'清晰 · 独立 · 智慧 · 务实', reversed:'冷漠 · 刻薄 · 封闭 · 偏见',
+    desc:'王后高举宝剑，另一手延展如邀请——她独立、睿智且精准。你能以清醒的头脑剖析复杂的局面，不轻易被情绪左右。这是理智与公正的力量。' },
+  { id:'swords-king', suit:'swords', name:'宝剑国王', en:'King of Swords', number:'king',
+    upright:'权威 · 逻辑 · 公正 · 真理', reversed:'暴政 · 滥用权力 · 冷酷 · 偏执',
+    desc:'国王端坐王座，手握利剑，眼神犀利如鹰。他代表着至高无上的理性与公正判断。在复杂的局面中，你需要以冷静、公平的态度定夺——记住，真正的智慧是慈悲与理智并存。' },
+
+  // === 星币 Pentacles ===
+  { id:'pentacles-ace', suit:'pentacles', name:'星币王牌', en:'Ace of Pentacles', number:1,
+    upright:'机会 · 繁荣 · 新事业 · 实在回报', reversed:'错失机会 · 财务问题 · 贪婪 · 短视',
+    desc:'云端之手捧着一枚闪耀的金币——这是一个实实在在的机会：新工作、投资或任何形式的物质丰盛正在向你敞开。它邀请你将梦想落地，让它生长为有形可见的果实。' },
+  { id:'pentacles-2', suit:'pentacles', name:'星币二', en:'Two of Pentacles', number:2,
+    upright:'平衡 · 适应 · 灵活 · 多任务', reversed:'失衡 · 超负荷 · 混乱 · 财务不善',
+    desc:'舞者同时玩弄两枚星币，身后海浪起伏。生活充满了多重任务与变动，但你以灵动的手腕将其平衡。保持弹性，适应波动，但也要留意自己的精力是否已超负荷。' },
+  { id:'pentacles-3', suit:'pentacles', name:'星币三', en:'Three of Pentacles', number:3,
+    upright:'合作 · 技艺 · 计划 · 精益求精', reversed:'散漫 · 不和 · 质量低下 · 缺乏方向',
+    desc:'工匠、修士与建筑师共同审视设计图——这是团队合作与精湛技艺的象征。在专业领域中踏实钻研、彼此协作，你将创造出经得起时间考验的杰作。' },
+  { id:'pentacles-4', suit:'pentacles', name:'星币四', en:'Four of Pentacles', number:4,
+    upright:'守财 · 控制 · 安全 · 保守', reversed:'放手 · 分享 · 挥霍 · 财务松动',
+    desc:'一人紧紧抱着三枚星币，头顶一枚、脚下两枚——你将资源牢牢握在手中。安全感固然重要，但过于紧握反而会阻碍新的流入。适度的掌控是明智，过度的占有则是恐惧。' },
+  { id:'pentacles-5', suit:'pentacles', name:'星币五', en:'Five of Pentacles', number:5,
+    upright:'困苦 · 孤立 · 匮乏 · 被排斥', reversed:'转机 · 接受帮助 · 希望 · 精神富足',
+    desc:'两个人在雪夜中跛行，经过明亮的教堂却望而却步。你可能正经历财务或情感上的困顿，但救助就在近旁——不要羞于求援，更不要看不见那些触手可及的温暖。' },
+  { id:'pentacles-6', suit:'pentacles', name:'星币六', en:'Six of Pentacles', number:6,
+    upright:'施与受 · 慷慨 · 分享 · 恩惠', reversed:'吝啬 · 不平等 · 附带条件 · 施舍',
+    desc:'富商手持天平，将金币分给跪在他脚边的穷人——这象征着给予与接受之间的平衡。你可能是给予的一方，也可能是接受的一方，无论如何，保持感恩与慷慨的心。' },
+  { id:'pentacles-7', suit:'pentacles', name:'星币七', en:'Seven of Pentacles', number:7,
+    upright:'耐心 · 评估 · 成长 · 等待收获', reversed:'不耐烦 · 付出未见成果 · 浪费 · 半途而废',
+    desc:'你倚着锄头注视还挂着六个星币的藤蔓，第七个仍在枝头。你已辛勤耕耘，现在正评估成果。耐心等待，生长仍在继续，你的努力不会白费。' },
+  { id:'pentacles-8', suit:'pentacles', name:'星币八', en:'Eight of Pentacles', number:8,
+    upright:'精进 · 专注 · 重复 · 手工艺', reversed:'粗制滥造 · 分心 · 倦怠 · 缺乏动力',
+    desc:'工匠正在全神贯注地雕刻着一枚又一枚星币。这是一段需要专注与磨炼的时期。通过日复一日的练习与精进，你的技艺将达到炉火纯青的境界。' },
+  { id:'pentacles-9', suit:'pentacles', name:'星币九', en:'Nine of Pentacles', number:9,
+    upright:'自足 · 安逸 · 成果 · 高品味', reversed:'无人分享 · 破产 · 表面风光 · 孤独',
+    desc:'女子身披华服，在葡萄园中悠闲散步，九枚星币环绕。这是自立与物质丰裕的象征——你享受着自己努力换来的果实。奢华无需依附于人，你本身就足够完整。' },
+  { id:'pentacles-10', suit:'pentacles', name:'星币十', en:'Ten of Pentacles', number:10,
+    upright:'财富 · 传承 · 家族 · 恒久', reversed:'家道中落 · 财务纠纷 · 遗产问题 · 崩塌',
+    desc:'三代同堂，十枚星币排列成家族之树。这是物质丰盛与家族传承的巅峰——不仅仅是金钱，更是智慧、价值与归属感的长久延续。你想留下的遗产是什么？' },
+  { id:'pentacles-page', suit:'pentacles', name:'星币侍卫', en:'Page of Pentacles', number:'page',
+    upright:'学习 · 务实 · 新技能 · 踏实', reversed:'懒惰 · 空想 · 学习障碍 · 缺乏执行',
+    desc:'年轻侍卫双手捧起星币，目光专注而认真。这是一个脚踏实地学习的机会——可能是新技能、学业或理财入门。一步一个脚印，扎实的基础将承载未来的高楼。' },
+  { id:'pentacles-knight', suit:'pentacles', name:'星币骑士', en:'Knight of Pentacles', number:'knight',
+    upright:'勤勉 · 负责 · 踏实 · 耐心', reversed:'懒散 · 停滞 · 无趣 · 固执',
+    desc:'骑士坐在静立的黑马上，仔细检视手中的星币。他不快，但每一步都扎实可靠。勤奋与责任心是你最宝贵的品质，但也请为生活添加一点灵活性。' },
+  { id:'pentacles-queen', suit:'pentacles', name:'星币王后', en:'Queen of Pentacles', number:'queen',
+    upright:'务实 · 滋养 · 富足 · 懂得生活', reversed:'忽视 · 物欲过重 · 不接地气 · 失衡',
+    desc:'王后轻抚手中的金币，周围环绕着花果与绿意。她是物质世界的高明管理者——懂得在创造财富与品味生活之间找到完美的平衡。拥抱生活的温度，同时不忘内心的丰盛。' },
+  { id:'pentacles-king', suit:'pentacles', name:'星币国王', en:'King of Pentacles', number:'king',
+    upright:'财富 · 稳健 · 务实 · 通商', reversed:'腐败 · 贪婪 · 投机 · 赌徒',
+    desc:'国王坐在挂满葡萄与藤蔓的王座上，脚踏金牛首。他代表着物质世界的最高成就：不仅是财富本身，更是驾驭财富的智慧与魄力。稳健经营，贪心只会瓦解信任。' }
+];
+
+// ============================================
+// 牌阵定义
+// ============================================
+const spreads = {
+  single: {
+    name: '单张指引',
+    count: 1,
+    positions: ['命运的指引']
+  },
+  three: {
+    name: '时光三张',
+    count: 3,
+    positions: ['过去的影响', '当下的状态', '未来的方向']
+  },
+  celtic: {
+    name: '凯尔特十字',
+    count: 10,
+    positions: [
+      '核心问题', '当前的挑战', '过去的根基', '即将到来的未来',
+      '意识层面的追求', '潜意识的力量', '建议与忠告', '外部环境影响',
+      '希望与恐惧', '最终的结果'
+    ]
+  }
+};
+
+// ============================================
+// 状态与交互逻辑
+// ============================================
+let currentSpread = 'single';
+let drawnCards = [];
+
+// Spread selection
+document.getElementById('spreadOptions').addEventListener('click', (e) => {
+  const option = e.target.closest('.spread-option');
+  if (!option) return;
+  document.querySelectorAll('.spread-option').forEach(o => o.classList.remove('selected'));
+  option.classList.add('selected');
+  currentSpread = option.dataset.spread;
+});
+
+// Shuffle button
+document.getElementById('shuffleBtn').addEventListener('click', async () => {
+  const question = document.getElementById('questionInput').value.trim();
+  if (!question) {
+    document.getElementById('questionInput').focus();
+    document.getElementById('questionInput').style.borderColor = '#8b2040';
+    setTimeout(() => { document.getElementById('questionInput').style.borderColor = ''; }, 1500);
+    return;
+  }
+
+  const btn = document.getElementById('shuffleBtn');
+  btn.disabled = true;
+
+  // Show shuffle animation
+  const overlay = document.getElementById('shuffleOverlay');
+  overlay.classList.add('active');
+
+  // Wait for shuffle animation
+  await sleep(2500);
+
+  // Draw cards
+  const spread = spreads[currentSpread];
+  drawnCards = drawCards(spread.count);
+
+  // Hide overlay
+  overlay.classList.remove('active');
+
+  // Render cards
+  renderCards(spread);
+
+  // Show cards section
+  document.getElementById('cardsSection').style.display = 'block';
+  document.getElementById('cardsSection').scrollIntoView({ behavior: 'smooth' });
+
+  // Auto flip after a short delay
+  await sleep(500);
+  for (let i = 0; i < drawnCards.length; i++) {
+    await sleep(400);
+    flipCard(i);
+  }
+
+  // Show interpretation
+  await sleep(500);
+  renderInterpretation(question, spread);
+  document.getElementById('interpretationSection').classList.add('show');
+  document.getElementById('interpretationSection').scrollIntoView({ behavior: 'smooth' });
+
+  btn.disabled = false;
+});
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function drawCards(count) {
+  const shuffled = [...tarotDeck].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count).map(card => ({
+    ...card,
+    reversed: Math.random() < 0.3 // 30% chance reversed
+  }));
+}
+
+function renderCards(spread) {
+  const area = document.getElementById('cardsArea');
+  area.innerHTML = '';
+
+  drawnCards.forEach((card, i) => {
+    const isRev = card.reversed;
+    const slot = document.createElement('div');
+    slot.className = 'card-slot';
+    slot.style.animationDelay = (i * 0.1) + 's';
+
+    const positionLabel = spread.positions[i];
+
+    slot.innerHTML = `
+      <div class="card-position">${positionLabel}</div>
+      <div class="card" id="card-${i}" onclick="flipCard(${i})">
+        <div class="card-inner">
+          <div class="card-back">
+            <div class="card-back-pattern">
+              <span class="card-back-symbol">✦</span>
+            </div>
+          </div>
+          <div class="card-front">
+            <div class="card-name">${card.name}${isRev ? ' (逆位)' : ''}</div>
+            <div class="card-meaning">${isRev ? card.reversed : card.upright}</div>
+            ${isRev ? '<div class="card-reversed-badge">逆 位</div>' : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    area.appendChild(slot);
+  });
+}
+
+function flipCard(index) {
+  const cardEl = document.getElementById('card-' + index);
+  if (cardEl) cardEl.classList.add('flipped');
+}
+
+function renderInterpretation(question, spread) {
+  const content = document.getElementById('interpretationContent');
+  let html = '';
+
+  drawnCards.forEach((card, i) => {
+    const isRev = card.reversed;
+    html += `
+      <div class="interpretation-card" style="animation: fadeInUp 0.6s ease-out ${i * 0.15}s both;">
+        <h3>${spread.positions[i]} — ${card.name} ${isRev ? '(逆位)' : '(正位)'}</h3>
+        <p>${isRev ? card.reversed : card.upright}</p>
+        <p style="margin-top:10px; color:#c0b898;">${card.desc}</p>
+      </div>
+    `;
+  });
+
+  // Generate a synthetic summary based on the drawn cards
+  html += generateSummary(question, spread);
+
+  content.innerHTML = html;
+}
+
+function generateSummary(question, spread) {
+  const majorCount = drawnCards.filter(c => c.suit === 'major').length;
+  const reverseCount = drawnCards.filter(c => c.reversed).length;
+  const hasBadCards = drawnCards.some(c =>
+    c.id === 'major-13' || c.id === 'major-15' || c.id === 'major-16' ||
+    c.id === 'swords-3' || c.id === 'swords-9' || c.id === 'swords-10'
+  );
+  const hasGoodCards = drawnCards.some(c =>
+    c.id === 'major-17' || c.id === 'major-19' || c.id === 'major-21' ||
+    c.id === 'cups-9' || c.id === 'cups-10' || c.id === 'pentacles-10'
+  );
+
+  let tone = '';
+  let advice = '';
+
+  if (majorCount >= spread.count * 0.6) {
+    tone = '你的牌阵中大阿尔卡纳的占比很高，说明你正经历生命中一个深刻而具转折性的阶段。命运之手正在运作，这不是偶然——你当前的课题具有重大的精神意义。';
+  } else if (hasBadCards && hasGoodCards) {
+    tone = '你的牌阵呈现出挑战与希望交织的复杂画面。人生并非非黑即白，牌面中的阴影与光明并存，正映照了你当下的真实处境。';
+  } else if (hasBadCards) {
+    tone = '牌面显示你正面临一些不太轻松的课题。但请记住——塔罗从不给人无法承受的考验。每张"困难牌"都是一面镜子，照出你需要释放、疗愈或成长的部分。';
+  } else if (hasGoodCards) {
+    tone = '牌面洒满令人安心的光芒，宇宙的祝福正在向你汇聚。你提出的问题获得了积极的回应——前路明朗，保持信心。';
+  } else {
+    tone = '牌面呈现出中性而微妙的能量格局。命运正邀请你深入觉察内在的真实状态，而非急于寻求外在的答案。细微之处藏着最重要的线索。';
+  }
+
+  // Advice based on spread type
+  if (spread.name === '单张指引') {
+    advice = '单张牌如同一位沉默而坦率的朋友，给出了最直接的回应。它可能不是你想听的答案，但一定是你需要的答案。静心沉思牌面的意象，让它渗入你的潜意识。';
+  } else if (spread.name === '时光三张') {
+    advice = '过去、现在、未来——三张牌串联成一条线索。请留意它们之间的内在关联：过去的经验如何塑造了当下的你？现在的抉择又将把你引向怎样的明天？将这些牌横向串联思考，脉络便清晰起来。';
+  } else {
+    advice = '凯尔特十字是最为精深的牌阵，十张牌各自承载不同层面的信息。建议先从核心问题入手，再逐步向外圈审视。不要急于求结论——这份地图需要你反复体味，方能渐次揭示其深意。';
+  }
+
+  return `
+    <div class="summary">
+      <h3>✦ 综 合 解 读 ✦</h3>
+      <p>关于你心中的问题：<br><strong style="color:#c9a84c; font-size:1.1em;">「${question}」</strong></p>
+      <p style="margin-top:12px;">${tone}</p>
+      <p style="margin-top:12px;">${advice}</p>
+      <p style="margin-top:15px; opacity:0.6; font-style:italic;">星辰虽会指明方向，但脚下之路始终需要你自己来走。愿这些古老的智慧为你带来启发与勇气。</p>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
